@@ -1,9 +1,7 @@
 package tallestegg.guardvillagers.mixins;
 
 import com.mojang.datafixers.util.Either;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -19,13 +17,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import tallestegg.guardvillagers.GuardEntityType;
 import tallestegg.guardvillagers.common.entities.Guard;
 import tallestegg.guardvillagers.configuration.GuardConfig;
-import net.minecraft.world.entity.EntitySpawnReason;
 
 @Mixin(SinglePoolElement.class)
 public abstract class SinglePoolElementMixin {
@@ -33,15 +31,21 @@ public abstract class SinglePoolElementMixin {
     @Final
     protected Either<Identifier, StructureTemplate> template;
 
+    @Unique
+    private boolean haveGuardsSpawned = true;
+
     @Inject(at = @At(value = "RETURN"), method = "place", cancellable = true)
     public void place(StructureTemplateManager structureTemplateManager, WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, BlockPos offset, BlockPos pos, Rotation rotation, BoundingBox box, RandomSource random, LiquidSettings liquidSettings, boolean keepJigsaws, CallbackInfoReturnable<Boolean> cir) {
         this.template.left().ifPresent(identifier -> {
             if (GuardConfig.COMMON.structuresThatSpawnGuards.get().contains(identifier.toString())) {
-                for (int guardCount = 0; guardCount < GuardConfig.COMMON.guardSpawnInVillage.getAsInt(); guardCount++) {
-                    Guard guard = GuardEntityType.GUARD.get().create(level.getLevel(), EntitySpawnReason.EVENT);
-                    guard.snapTo(offset, 0, 0);
-                    guard.finalizeSpawn(level, level.getCurrentDifficultyAt(offset), EntitySpawnReason.STRUCTURE, null);
-                    level.addFreshEntityWithPassengers(guard);
+                if (haveGuardsSpawned) {
+                    for (int guardCount = 0; guardCount < GuardConfig.COMMON.guardSpawnInVillage.getAsInt(); guardCount++) {
+                        Guard guard = GuardEntityType.GUARD.get().create(level.getLevel(), EntitySpawnReason.EVENT);
+                        guard.snapTo(offset, 0, 0);
+                        guard.finalizeSpawn(level, level.getCurrentDifficultyAt(offset), EntitySpawnReason.STRUCTURE, null);
+                        level.addFreshEntityWithPassengers(guard);
+                    }
+                    haveGuardsSpawned = false; // To prevent edge case scenarios where multiple guards spawn
                 }
             }
         });
