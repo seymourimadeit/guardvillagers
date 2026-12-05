@@ -1,2 +1,1 @@
 
-- [CHANGE] fix #319 (multiple guards spawning when set to spawn at different structures sometimes)
