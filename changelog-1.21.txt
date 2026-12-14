@@ -1,1 +1,2 @@
 
+- [CHANGE] fix #321 (Crash with Enchancement)
