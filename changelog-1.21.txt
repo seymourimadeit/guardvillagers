@@ -1,2 +1,1 @@
 
-- [CHANGE] fix any potential issues related to #321 (Guards being unable to spawn due to non-existent inventory being checked)
