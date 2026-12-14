@@ -12,19 +12,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import tallestegg.guardvillagers.GuardEntityType;
 import tallestegg.guardvillagers.GuardVillagers;
 import tallestegg.guardvillagers.client.models.GuardArmorModel;
 import tallestegg.guardvillagers.client.models.GuardModel;
 import tallestegg.guardvillagers.client.models.GuardSteveModel;
-import tallestegg.guardvillagers.client.renderer.GuardRenderer;
 
 @EventBusSubscriber(modid = GuardVillagers.MODID, value = Dist.CLIENT)
 public final class GuardClientEvents {
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(GuardVillagers.MODID, path);
     }
-
     public static final ModelLayerLocation GUARD = new ModelLayerLocation(id("guard"), "main");
     public static final ModelLayerLocation GUARD_STEVE = new ModelLayerLocation(id("guard_steve"), "main");
     public static final ModelLayerLocation GUARD_ARMOR_HEAD = new ModelLayerLocation(id("guard_armor/head"), "main");
@@ -51,10 +48,5 @@ public final class GuardClientEvents {
         event.registerLayerDefinition(targets.chest(), () -> LayerDefinition.create(meshes.chest(), 64, 32));
         event.registerLayerDefinition(targets.legs(), () -> LayerDefinition.create(meshes.legs(), 64, 32));
         event.registerLayerDefinition(targets.feet(), () -> LayerDefinition.create(meshes.feet(), 64, 32));
-    }
-
-    @SubscribeEvent
-    public static void entityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(GuardEntityType.GUARD.get(), GuardRenderer::new);
     }
 }

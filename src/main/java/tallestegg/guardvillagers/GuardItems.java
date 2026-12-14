@@ -12,14 +12,14 @@ public class GuardItems {
     public static final DeferredItem<SpawnEggItem> GUARD_SPAWN_EGG =
             ITEMS.registerItem("guard_spawn_egg",
             properties -> new SpawnEggItem(
-                    properties.spawnEgg(GuardEntityType.GUARD.get())
+                    properties.spawns(GuardEntityType.GUARD.get())
             )
     );
 
     public static final DeferredItem<SpawnEggItem> ILLUSIONER_SPAWN_EGG =
             ITEMS.registerItem("illusioner_spawn_egg",
             properties -> new SpawnEggItem(
-                    properties.spawnEgg(EntityTypes.ILLUSIONER)
+                    properties.spawns(EntityTypes.ILLUSIONER)
             )
     );
 

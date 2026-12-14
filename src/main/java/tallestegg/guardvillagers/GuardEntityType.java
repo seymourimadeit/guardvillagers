@@ -21,7 +21,6 @@ public class GuardEntityType {
                     EntityType.Builder.of(Guard::new, MobCategory.MISC)
                             .sized(0.6F, 1.90F)
                             .ridingOffset(-0.7F)
-                            .setShouldReceiveVelocityUpdates(true)
                             .build(GUARD_KEY)
             );
 }

@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public class GuardDataAttachments {
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GuardVillagers.MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES.key(), GuardVillagers.MODID);
     public static final Supplier<AttachmentType<Integer>> TIMES_THROWN_POTION = ATTACHMENT_TYPES.register(
             "times_thrown_potion",() -> AttachmentType.builder(() -> 0).build()
     );

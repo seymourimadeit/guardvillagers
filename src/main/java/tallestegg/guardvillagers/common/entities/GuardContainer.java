@@ -20,7 +20,7 @@ public class GuardContainer extends AbstractContainerMenu {
         this.guardInventory = guardInventory;
         this.guard = guard;
         guardInventory.startOpen(playerInventory.player);
-        this.addSlot(new Slot(guardInventory, 0, 8, 8) {
+        this.addSlot(new Slot(guardInventory, 0, 8, 8, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.canEquip(EquipmentSlot.HEAD, guard) && GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -47,7 +47,7 @@ public class GuardContainer extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
             }
         });
-        this.addSlot(new Slot(guardInventory, 1, 8, 26) {
+        this.addSlot(new Slot(guardInventory, 1, 8, 26,  Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.canEquip(EquipmentSlot.CHEST, guard) && GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -74,7 +74,7 @@ public class GuardContainer extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
             }
         });
-        this.addSlot(new Slot(guardInventory, 2, 8, 44) {
+        this.addSlot(new Slot(guardInventory, 2, 8, 44,  Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.canEquip(EquipmentSlot.LEGS, guard) && GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -101,7 +101,7 @@ public class GuardContainer extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
             }
         });
-        this.addSlot(new Slot(guardInventory, 3, 8, 62) {
+        this.addSlot(new Slot(guardInventory, 3, 8, 62,  Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.canEquip(EquipmentSlot.FEET, guard) && GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -128,7 +128,7 @@ public class GuardContainer extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
             }
         });
-        this.addSlot(new Slot(guardInventory, 4, 77, 62) {
+        this.addSlot(new Slot(guardInventory, 4, 77, 62,  Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -150,7 +150,7 @@ public class GuardContainer extends AbstractContainerMenu {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
-        this.addSlot(new Slot(guardInventory, 5, 77, 44) {
+        this.addSlot(new Slot(guardInventory, 5, 77, 44,  Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return GuardVillagers.hotvChecker(playerInventory.player, guard);
@@ -169,12 +169,12 @@ public class GuardContainer extends AbstractContainerMenu {
         });
         for (int l = 0; l < 3; ++l) {
             for (int j1 = 0; j1 < 9; ++j1) {
-                this.addSlot(new Slot(playerInventory, j1 + (l + 1) * 9, 8 + j1 * 18, 84 + l * 18));
+                this.addSlot(new Slot(playerInventory, j1 + (l + 1) * 9, 8 + j1 * 18, 84 + l * 18,  Slot.Section.CONTAINER));
             }
         }
 
         for (int i1 = 0; i1 < 9; ++i1) {
-            this.addSlot(new Slot(playerInventory, i1, 8 + i1 * 18, 142));
+            this.addSlot(new Slot(playerInventory, i1, 8 + i1 * 18, 142,  Slot.Section.CONTAINER));
         }
     }
 

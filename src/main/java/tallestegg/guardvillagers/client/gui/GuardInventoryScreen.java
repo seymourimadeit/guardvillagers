@@ -1,12 +1,12 @@
 package tallestegg.guardvillagers.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -30,7 +30,6 @@ public class GuardInventoryScreen extends AbstractContainerScreen<GuardContainer
     private static final Identifier ARMOR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/armor_empty");
     private static final Identifier ARMOR_HALF_SPRITE = Identifier.withDefaultNamespace("hud/armor_half");
     private static final Identifier ARMOR_FULL_SPRITE = Identifier.withDefaultNamespace("hud/armor_full");
-
     private final Guard guard;
     private final Player player;
     private float mousePosX;
@@ -49,8 +48,9 @@ public class GuardInventoryScreen extends AbstractContainerScreen<GuardContainer
     public void init() {
         super.init();
         if (GuardConfig.COMMON.followHero.get() && player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) || !GuardConfig.COMMON.followHero.get()) {
-            this.addRenderableWidget(new GuardGuiButton(this.leftPos + 100, this.height / 2 - 40, 20, 18, GUARD_FOLLOWING_ICONS, GUARD_NOT_FOLLOWING_ICONS, true, btn -> ClientPacketDistributor.sendToServer(new GuardFollowPacket(guard.getId()))
-            ));
+            this.addRenderableWidget(new GuardGuiButton(this.leftPos + 100, this.height / 2 - 40, 20, 18, GUARD_FOLLOWING_ICONS, GUARD_NOT_FOLLOWING_ICONS, true, btn -> {
+                ClientPacketDistributor.sendToServer(new GuardFollowPacket(guard.getId()));
+            }));
         }
         if (GuardConfig.COMMON.setGuardPatrolHotv.get() && player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) || !GuardConfig.COMMON.setGuardPatrolHotv.get()) {
             this.addRenderableWidget(new GuardGuiButton(this.leftPos + 120, this.height / 2 - 40, 20, 18, GUARD_PATROLLING_ICONS, GUARD_NOT_PATROLLING_ICONS, false, btn -> {
@@ -58,27 +58,21 @@ public class GuardInventoryScreen extends AbstractContainerScreen<GuardContainer
                 ClientPacketDistributor.sendToServer(new GuardSetPatrolPosPacket(guard.getId(), buttonPressed));
             }));
         }
+        this.updateSlotWidgets();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        int i = (this.width - this.imageWidth) / 2;
-        int j = (this.height - this.imageHeight) / 2;
-        graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
-                GUARD_GUI_TEXTURES,
-                i, j,
-                0.0F, 0.0F,
-                this.imageWidth, this.imageHeight,
-                256, 256
-        );
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, i + 26, j + 8, i + 75, j + 78, 30, 0.0625F, this.mousePosX, this.mousePosY, this.guard);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        graphics.blit(GuiPipeline.TEXTURED, GUARD_GUI_TEXTURES, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, xo + 26, yo + 8, xo + 75, yo + 78, 30.0F, 0.0625F, this.guard);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         int health = Mth.ceil(guard.getHealth());
         int armor = guard.getArmorValue();
         Component guardHealthText = Component.translatable("guardinventory.health", health);
@@ -107,29 +101,22 @@ public class GuardInventoryScreen extends AbstractContainerScreen<GuardContainer
                 for (int k = 0; k < 10; k++) {
                     int l = k * 8 + 80;
                     if (k * 2 + 1 < armor) {
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL_SPRITE, l, 20, 9, 9);
+                        graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_FULL_SPRITE, l, 20, 9, 9);
                     }
 
                     if (k * 2 + 1 == armor) {
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_HALF_SPRITE, l, 20, 9, 9);
+                        graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_HALF_SPRITE, l, 20, 9, 9);
                     }
 
                     if (k * 2 + 1 > armor) {
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_EMPTY_SPRITE, l, 20, 9, 9);
+                        graphics.blitSprite(GuiPipeline.TEXTURED, ARMOR_EMPTY_SPRITE, l, 20, 9, 9);
                     }
                 }
             }
         }
     }
     private void renderHeart(GuiGraphicsExtractor guiGraphics, Hud.HeartType heartType, int x, int y, boolean halfHeart) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, heartType.getSprite(false, halfHeart, false), x, y, 9, 9);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.mousePosX = (float) mouseX;
-        this.mousePosY = (float) mouseY;
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, heartType.getSprite(false, halfHeart, false), x, y, 9, 9);
     }
 
     class GuardGuiButton extends ImageButton {
@@ -149,11 +136,11 @@ public class GuardInventoryScreen extends AbstractContainerScreen<GuardContainer
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            super.extractContents(graphics, mouseX, mouseY, a);
+        public void extractContents(GuiGraphicsExtractor graphics) {
+            super.extractContents(graphics);
             WidgetSprites icon = this.requirementsForTexture() ? this.texture : this.newTexture;
-            Identifier sprite = icon.get(this.isActive(), this.isHoveredOrFocused());
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+            Identifier sprite = icon.get(this.isActive(), (this.isHovered() || this.isFocused()));
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
         }
     }
 }

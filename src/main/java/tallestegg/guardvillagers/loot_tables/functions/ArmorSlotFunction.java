@@ -7,6 +7,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.Validatable;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -37,6 +39,10 @@ public class ArmorSlotFunction extends LootItemConditionalFunction {
         LivingEntity livingEntity = (LivingEntity) pContext.getOptional(LootContextParams.THIS_ENTITY);
         livingEntity.setItemSlot(slot, pStack);
         return pStack;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
 
