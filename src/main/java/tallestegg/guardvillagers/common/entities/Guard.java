@@ -332,15 +332,19 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
 
     @Override
     public @NotNull ItemStack getItemBySlot(EquipmentSlot pSlot) {
-        return switch (pSlot) {
-            case HEAD -> this.guardInventory.getItem(0);
-            case CHEST -> this.guardInventory.getItem(1);
-            case LEGS -> this.guardInventory.getItem(2);
-            case FEET -> this.guardInventory.getItem(3);
-            case OFFHAND -> this.guardInventory.getItem(4);
-            case MAINHAND -> this.guardInventory.getItem(5);
-            default -> ItemStack.EMPTY;
-        };
+        if (this.guardInventory == null) {
+            return ItemStack.EMPTY;
+        } else {
+            return switch (pSlot) {
+                case HEAD -> this.guardInventory.getItem(0);
+                case CHEST -> this.guardInventory.getItem(1);
+                case LEGS -> this.guardInventory.getItem(2);
+                case FEET -> this.guardInventory.getItem(3);
+                case OFFHAND -> this.guardInventory.getItem(4);
+                case MAINHAND -> this.guardInventory.getItem(5);
+                default -> ItemStack.EMPTY;
+            };
+        }
     }
 
     public GossipContainer getGossips() {
