@@ -62,6 +62,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
@@ -579,6 +580,20 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
     }
 
     @Override
+    public void travel(Vec3 input) {
+        if (this.isUnderWater()) {
+            this.moveRelative(0.05F, input);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+            this.calculateEntityAnimation(false); // I spent 5 fucking hours trying to debug
+            // why the Guards' swimming animations were so stiff,
+            // only for adding this one line to fix it. I love life.
+        } else {
+            super.travel(input);
+        }
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new KickGoal(this));
         this.goalSelector.addGoal(0, new GuardEatFoodGoal(this));
@@ -631,16 +646,9 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, AbstractVillager.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new GuardLookAtAndStopMovingWhenBeingTheInteractionTarget(this));
-        if (GuardConfig.COMMON.guardSinkToFightUnderWater.get()) {
-            this.goalSelector.addGoal(10, new FloatGoal(this) {
-                @Override
-                public boolean canUse() {
-                    return super.canUse() && ((Guard.this.getTarget() != null && (Guard.this.getY() - Guard.this.getTarget().getY()) >= GuardConfig.COMMON.depthGuardHuntUnderwater.get().floatValue()) || Guard.this.getMainHandItem().getItem() instanceof ProjectileWeaponItem || Guard.this.getTarget() == null || Guard.this.getAirSupply() <= 0); // If I have a target in the water, stop floating, otherwise float
-                }
-            });
-        } else {
-            this.goalSelector.addGoal(10, new FloatGoal(this));
-        }
+        if (GuardConfig.COMMON.guardSinkToFightUnderWater.get())
+            this.goalSelector.addGoal(10, new SinkWhenFightingUnderWaterMobGoal(this));
+        this.goalSelector.addGoal(10, new FloatGoal(this));
         this.targetSelector.addGoal(2, (new HurtByTargetGoal(this, Guard.class, IronGolem.class)).setAlertOthers());
         this.targetSelector.addGoal(3, new HeroHurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new HeroHurtTargetGoal(this));
@@ -1093,6 +1101,65 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         }
     }
 
+    public static class SinkWhenFightingUnderWaterMobGoal extends Goal {
+        private final Guard guard;
+        private PHASES phase = PHASES.SWIM_DOWN;
+
+        public SinkWhenFightingUnderWaterMobGoal(Guard guard) {
+            this.guard = guard;
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return false;
+            return (this.guard.isInWater() && target.isInWater() && this.guard.getAirSupply() > 0) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return false;
+            return (this.guard.isInWater() && target.isInWater()) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+        }
+
+        @Override
+        public void stop() {
+            this.guard.setPose(Pose.STANDING);
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return;
+            this.guard.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            if (this.phase == PHASES.SWIM_UP) {
+                this.guard.setPose(Pose.STANDING);
+                this.guard.setDeltaMovement(0.0D, 0.1D, 0.0D);
+                if (this.guard.getAirSupply() >= (this.guard.getMaxAirSupply() / 2)) {
+                    this.phase = PHASES.SWIM_DOWN;
+                }
+            }
+            if (this.phase == PHASES.SWIM_DOWN) {
+                if (this.guard.getAirSupply() > (this.guard.getMaxAirSupply() / 10)) {
+                    if (this.guard.getY() - target.getY() > 1) {
+                        this.guard.setPose(Pose.SWIMMING);
+                        this.guard.setDeltaMovement(0.0D, -0.1D, 0.0D);
+                    }
+                } else {
+                    this.phase = PHASES.SWIM_UP;
+                }
+            }
+        }
+
+        public enum PHASES {
+            SWIM_DOWN, SWIM_UP;
+        }
+    }
+
     public static class GuardMeleeGoal extends MeleeAttackGoal {
         public final Guard guard;
 
@@ -1153,6 +1220,11 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         @Override
         public boolean isDone() {
             return (guard.isPatrolling() && guard.getTarget() == null && guard.blockPosition().equals(guard.getPatrolPos())) || super.isDone();
+        }
+
+        @Override
+        protected boolean canMoveDirectly(Vec3 startPos, Vec3 stopPos) {
+            return this.mob.isInWater() ? isClearForMovementBetween(this.mob, startPos, stopPos, false) : super.canMoveDirectly(startPos, stopPos);
         }
     }
 }
