@@ -911,14 +911,17 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
     }
 
     @Override
-    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
-        if (this.isUnderWater()) {
+    public void travel(Vec3 input) {
+        if (this.isInWater() && this.isVisuallySwimming()) {
+            double d0 = this.getLookAngle().y;
+            double d1 = d0 < -0.2 ? 0.085 : 0.06;
             this.moveRelative(0.05F, input);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-        } else {
-            super.travelInWater(input, baseGravity, isFalling, oldY);
+            if (d0 <= 0.0 || this.jumping || !this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() + 1.0 - 0.1, this.getZ())).getFluidState().isEmpty()) {
+                Vec3 vec3 = this.getDeltaMovement();
+                this.setDeltaMovement(vec3.add(0.0, (d0 - vec3.y) * d1, 0.0));
+            }
         }
+        super.travel(input);
     }
     public static List<ItemStack> getItemsFromLootTable(LivingEntity entity) {
         LootTable loot = entity.level().getServer().reloadableRegistries().getLootTable(getLootTableFromData());
@@ -1842,7 +1845,7 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
             LivingEntity target = this.guard.getTarget();
             if (target == null)
                 return false;
-            return (this.guard.isInWater() && target.isInWater()) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+            return (this.guard.isInWater() && target.isInWater()) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem) && this.guard.getAirSupply() > 0;
         }
 
         @Override
@@ -1856,9 +1859,11 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
             if (target == null)
                 return;
             this.guard.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            this.guard.lookAt(target, 30.0F, 30.0F);
+            this.guard.getNavigation().moveTo(target, 1.0D);
             if (this.phase == PHASES.SWIM_UP) {
                 this.guard.setPose(Pose.STANDING);
-                this.guard.setDeltaMovement(0.0D, 0.1D, 0.0D);
+                this.guard.setDeltaMovement(0, 0.1D, 0);
                 if (this.guard.getAirSupply() >= (this.guard.getMaxAirSupply() / 2)) {
                     this.phase = PHASES.SWIM_DOWN;
                 }
@@ -1867,9 +1872,9 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
                 if (this.guard.getAirSupply() > (this.guard.getMaxAirSupply() / 10)) {
                     if (this.guard.getY() - target.getY() > 1) {
                         this.guard.setPose(Pose.SWIMMING);
-                        this.guard.setDeltaMovement(0.0D, -0.1D, 0.0D);
                     }
                 } else {
+                    this.guard.setDeltaMovement(0, 0, 0);
                     this.phase = PHASES.SWIM_UP;
                 }
             }
