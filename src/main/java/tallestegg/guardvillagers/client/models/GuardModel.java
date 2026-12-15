@@ -1,14 +1,9 @@
 package tallestegg.guardvillagers.client.models;
 
-import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -78,7 +73,7 @@ public class GuardModel extends HumanoidModel<Guard> {
             this.rightLeg.xRot = Mth.lerp(f1, this.rightLeg.xRot, -1.40F);
         }
         double speed = 0.005D;
-        if (this.attackTime == 0.0F && entityIn.isAggressive() && !isHoldingShootable && entityIn.getDeltaMovement().horizontalDistanceSqr() > speed && !entityIn.getMainHandItem().isEmpty() && !entityIn.isBlocking()) {
+        if (!entityIn.isUnderWater() && this.attackTime == 0.0F && entityIn.isAggressive() && !isHoldingShootable && entityIn.getDeltaMovement().horizontalDistanceSqr() > speed && !entityIn.getMainHandItem().isEmpty() && !entityIn.isBlocking()) {
             this.holdWeaponHigh(entityIn);
         }
         if (entityIn.getMainArm() == HumanoidArm.RIGHT) {
@@ -88,6 +83,10 @@ public class GuardModel extends HumanoidModel<Guard> {
             this.eatingAnimationRightHand(InteractionHand.OFF_HAND, entityIn, ageInTicks);
             this.eatingAnimationLeftHand(InteractionHand.MAIN_HAND, entityIn, ageInTicks);
         }
+    }
+
+    private float quadraticArmUpdate(float limbSwing) {
+        return -65.0F * limbSwing + limbSwing * limbSwing;
     }
 
     public void eatingAnimationRightHand(InteractionHand hand, Guard entity, float ageInTicks) {
