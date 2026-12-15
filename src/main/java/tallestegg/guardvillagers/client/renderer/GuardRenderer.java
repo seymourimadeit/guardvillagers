@@ -1,7 +1,9 @@
 package tallestegg.guardvillagers.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -9,18 +11,16 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.SwingAnimation;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import tallestegg.guardvillagers.GuardVillagers;
 import tallestegg.guardvillagers.client.GuardClientEvents;
 import tallestegg.guardvillagers.client.models.GuardArmorModel;
@@ -69,6 +69,21 @@ public class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderState, 
     protected void scale(GuardRenderState state, PoseStack poseStack) {
         super.scale(state, poseStack);
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
+    }
+
+    @Override
+    protected void setupRotations(GuardRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+        float swimAmount = state.swimAmount;
+        float xRot = state.xRot;
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (swimAmount > 0.0F) {
+            float targetXRot = state.isInWater ? -90.0F - xRot : -90.0F;
+            float xAngle = Mth.lerp(swimAmount, 0.0F, targetXRot);
+            poseStack.rotateDegrees(Axis.XP, xAngle);
+            if (state.isVisuallySwimming) {
+                poseStack.translate(0.0F, -1.0F, 0.3F);
+            }
+        }
     }
 
     @Override

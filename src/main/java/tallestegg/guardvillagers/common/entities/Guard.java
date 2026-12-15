@@ -605,12 +605,8 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new GuardLookAtAndStopMovingWhenBeingTheInteractionTarget(this));
         if (GuardConfig.COMMON.guardSinkToFightUnderWater.get()) {
-            this.goalSelector.addGoal(10, new FloatGoal(this) {
-                @Override
-                public boolean canUse() {
-                    return super.canUse() && ((Guard.this.getTarget() != null && (Guard.this.getY() - Guard.this.getTarget().getY()) >= GuardConfig.COMMON.depthGuardHuntUnderwater.get()) || Guard.this.getMainHandItem().getItem() instanceof ProjectileWeaponItem || Guard.this.getTarget() == null || Guard.this.getAirSupply() <= 0); // If I have a target in the water, stop floating, otherwise float
-                }
-            });
+            this.goalSelector.addGoal(10, new FloatGoal(this));
+            this.goalSelector.addGoal(10, new SinkWhenFightingUnderWaterMobGoal(this));
         } else {
             this.goalSelector.addGoal(10, new FloatGoal(this));
         }
@@ -914,6 +910,16 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         }
     }
 
+    @Override
+    protected void travelInWater(Vec3 input, double baseGravity, boolean isFalling, double oldY) {
+        if (this.isUnderWater()) {
+            this.moveRelative(0.05F, input);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+        } else {
+            super.travelInWater(input, baseGravity, isFalling, oldY);
+        }
+    }
     public static List<ItemStack> getItemsFromLootTable(LivingEntity entity) {
         LootTable loot = entity.level().getServer().reloadableRegistries().getLootTable(getLootTableFromData());
         LootParams.Builder lootcontext$builder = (new LootParams.Builder((ServerLevel) entity.level()).withParameter(LootContextParams.THIS_ENTITY, entity));
@@ -1797,7 +1803,7 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
             if (this.guard.getNavigation().getPath() != null && !this.guard.getNavigation().getPath().canReach()) {
                 this.ticksRan++;
                 if (!this.guard.blockPosition().equals(this.guard.getPatrolPos()) && ticksRan > 200)
-                this.stop = true;
+                    this.stop = true;
             }
         }
 
@@ -1811,6 +1817,66 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         @Override
         public boolean requiresUpdateEveryTick() {
             return true;
+        }
+    }
+
+    public static class SinkWhenFightingUnderWaterMobGoal extends Goal {
+        private final Guard guard;
+        private PHASES phase = PHASES.SWIM_DOWN;
+
+
+        public SinkWhenFightingUnderWaterMobGoal(Guard guard) {
+            this.guard = guard;
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return false;
+            return (this.guard.isInWater() && target.isInWater() && this.guard.getAirSupply() > 0) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return false;
+            return (this.guard.isInWater() && target.isInWater()) && !(this.guard.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+        }
+
+        @Override
+        public void stop() {
+            this.guard.setPose(Pose.STANDING);
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.guard.getTarget();
+            if (target == null)
+                return;
+            this.guard.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            if (this.phase == PHASES.SWIM_UP) {
+                this.guard.setPose(Pose.STANDING);
+                this.guard.setDeltaMovement(0.0D, 0.1D, 0.0D);
+                if (this.guard.getAirSupply() >= (this.guard.getMaxAirSupply() / 2)) {
+                    this.phase = PHASES.SWIM_DOWN;
+                }
+            }
+            if (this.phase == PHASES.SWIM_DOWN) {
+                if (this.guard.getAirSupply() > (this.guard.getMaxAirSupply() / 10)) {
+                    if (this.guard.getY() - target.getY() > 1) {
+                        this.guard.setPose(Pose.SWIMMING);
+                        this.guard.setDeltaMovement(0.0D, -0.1D, 0.0D);
+                    }
+                } else {
+                    this.phase = PHASES.SWIM_UP;
+                }
+            }
+        }
+
+        public enum PHASES {
+            SWIM_DOWN, SWIM_UP;
         }
     }
 
@@ -1874,7 +1940,7 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
                 double d0 = this.mob.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
                 Entity entity = this.mob.getRootVehicle();
                 float f = 1.0F;
-                if (entity instanceof Mob mob) {
+                if (entity instanceof Mob) {
                     f = 1.4F;
                 }
 
@@ -1971,6 +2037,11 @@ public class Guard extends PathfinderMob implements CrossbowAttackMob, RangedAtt
         @Override
         public boolean isDone() {
             return (guard.isPatrolling() && guard.getTarget() == null && guard.blockPosition().equals(guard.getPatrolPos())) || super.isDone();
+        }
+
+        @Override
+        protected boolean canMoveDirectly(Vec3 startPos, Vec3 stopPos) {
+            return this.mob.isInLiquid() ? isClearForMovementBetween(this.mob, startPos, stopPos, false) : super.canMoveDirectly(startPos, stopPos);
         }
     }
 }
