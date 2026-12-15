@@ -1,2 +1,1 @@
 
-- [CHANGE] guards now properly swim when fighting mobs underwater
