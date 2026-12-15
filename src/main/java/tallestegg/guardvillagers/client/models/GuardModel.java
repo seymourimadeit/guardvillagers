@@ -89,7 +89,7 @@ public class GuardModel extends HumanoidModel<Guard> {
             this.rightLeg.xRot = Mth.lerp(f1, this.rightLeg.xRot, -1.40F);
         }
         double speed = 0.005D;
-        if (!entityIn.isUnderWater() && this.attackTime == 0.0F && entityIn.isAggressive() && !isHoldingShootable && entityIn.getDeltaMovement().horizontalDistanceSqr() > speed && !entityIn.getMainHandItem().isEmpty() && !entityIn.isBlocking()) {
+        if (this.swimAmount == 0.0F && this.attackTime == 0.0F && entityIn.isAggressive() && !isHoldingShootable && entityIn.getDeltaMovement().horizontalDistanceSqr() > speed && !entityIn.getMainHandItem().isEmpty() && !entityIn.isBlocking()) {
            this.holdWeaponHigh(entityIn);
         }
         if (entityIn.getMainArm() == HumanoidArm.RIGHT) {
