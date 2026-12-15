@@ -1,1 +1,2 @@
 
+- [CHANGE] guards properly swim when fighting mobs underwater- idk why i added that janky old behavior in the first place tbh
