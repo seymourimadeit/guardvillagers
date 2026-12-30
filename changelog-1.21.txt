@@ -1,1 +1,2 @@
-
+CHANGELOG:
+[CHANGE] fix #323 by moving render registry to client specific mod class
