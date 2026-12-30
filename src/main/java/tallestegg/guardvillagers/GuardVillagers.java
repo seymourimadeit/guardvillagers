@@ -43,7 +43,6 @@ public class GuardVillagers {
         GuardLootTables.LOOT_ITEM_FUNCTION_TYPES.register(modEventBus);
         GuardStats.STATS.register(modEventBus);
         GuardDataAttachments.ATTACHMENT_TYPES.register(modEventBus);
-        GuardRenderers.ENTITY_RENDERERS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(this::serverStart);
         modEventBus.addListener(this::addAttributes);
         modEventBus.addListener(this::addCreativeTabs);
